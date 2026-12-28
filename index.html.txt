@@ -1,0 +1,699 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>توب سيتي | Top City</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --panel: #131a2a;
+      --panel-2: #1b243b;
+      --accent: #f5b700;
+      --accent-2: #00d1ff;
+      --text: #f3f6fc;
+      --muted: #9aa7bd;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #18233d, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* شاشة الدخول الترحيبية */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at center, #1e2b4d 0%, #070a12 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .badge {
+      background: rgba(245, 183, 0, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(245, 183, 0, 0.4);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      letter-spacing: 0.5px;
+    }
+
+    p.sub {
+      margin: 0;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.6;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #ff8c00);
+      color: #0b0f19;
+      padding: 14px 32px;
+      font-size: 1.15rem;
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* التطبيق الرئيسي */
+    #app {
+      display: none;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 14px;
+      font-size: 1.05rem;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 209, 255, 0.2), rgba(245, 183, 0, 0.2));
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stats span strong { color: var(--accent); }
+
+    .char-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .char-frame {
+      width: min(100%, 420px);
+      aspect-ratio: 16 / 10;
+      background: #080c14;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .char-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .placeholder {
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .opt-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 14px;
+    }
+
+    .opt-btn.correct {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--ok);
+      color: #dcfce7;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--bad);
+      color: #fee2e2;
+    }
+
+    .feedback {
+      min-height: 28px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .upload-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, input[type="text"], input[type="url"] {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+
+    /* قسم الكلبات */
+    .clip-form {
+      display: grid;
+      grid-template-columns: 1fr 2fr auto auto;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .clip-form { grid-template-columns: 1fr; }
+    }
+
+    .clips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .clip-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clip-card iframe,
+    .clip-card video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      border-radius: 10px;
+      background: #05080f;
+    }
+
+    .clip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- شاشة الدخول -->
+  <section id="intro-screen">
+    <div class="badge">TOP CITY</div>
+    <h1>مرحباً بك في توب سيتي</h1>
+    <p class="sub">
+      لعبة تخمين الشخصيات ومعرض كلبات توب سيتي. عند الضغط على دخول المدينة سيتم تشغيل الترحيب الصوتي تلقائياً.
+    </p>
+    <button class="btn-primary" id="enter-btn">دخول المدينة</button>
+  </section>
+
+  <!-- التطبيق -->
+  <div id="app">
+    <header>
+      <div class="brand">🏙️ توب سيتي</div>
+      <div class="top-actions">
+        <button class="btn-secondary" id="replay-greet-btn">🔊 إعادة الترحيب</button>
+        <button class="btn-secondary" id="toggle-sound-btn">الصوت: مفعّل</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="game">🎮 تخمين اسم الشخصية</button>
+      <button class="tab-btn" data-tab="clips">🎬 كلبات توب سيتي</button>
+    </div>
+
+    <!-- قسم اللعبة -->
+    <section id="tab-game" class="card">
+      <div class="stats">
+        <span>النقاط: <strong id="score">0</strong></span>
+        <span>التتابع: <strong id="streak">0</strong></span>
+        <span>السؤال: <strong id="q-index">1 / 5</strong></span>
+      </div>
+
+      <div class="char-box">
+        <div class="char-frame">
+          <img id="char-img" alt="صورة الشخصية" />
+          <div id="char-placeholder" class="placeholder">
+            لم يتم ربط صورة لـ <strong id="placeholder-name"></strong> بعد.<br />
+            اختر الشخصية من القائمة بالأسفل واضغط <strong>رفع صورة</strong> لربط صورتها من جهازك.
+          </div>
+        </div>
+      </div>
+
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+
+      <div class="row-actions">
+        <div class="upload-group">
+          <select id="upload-char-select"></select>
+          <label class="btn-secondary" style="padding:10px 14px; border-radius:10px; cursor:pointer;">
+            رفع صورة
+            <input type="file" id="char-file-input" accept="image/*" hidden />
+          </label>
+          <button class="btn-secondary" id="clear-images-btn">مسح الصور المحفوظة</button>
+        </div>
+        <button class="btn-secondary" id="next-btn">السؤال التالي</button>
+      </div>
+    </section>
+
+    <!-- قسم الكلبات -->
+    <section id="tab-clips" class="card hidden">
+      <h2 style="margin-top:0;">كلبات توب سيتي</h2>
+      <form class="clip-form" id="clip-form">
+        <input type="text" id="clip-title" placeholder="عنوان الكلب (مثال: لقطة الشايب)" required />
+        <input type="url" id="clip-url" placeholder="رابط يوتيوب (YouTube) أو رابط فيديو مباشر" />
+        <label class="btn-secondary" style="display:flex; align-items:center; justify-content:center; border-radius:10px; cursor:pointer;">
+          ملف فيديو
+          <input type="file" id="clip-file" accept="video/*" hidden />
+        </label>
+        <button type="submit" class="btn-primary" style="padding:10px 16px; font-size:0.95rem;">+ إضافة</button>
+      </form>
+      <div class="clips-grid" id="clips-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const CHARACTERS = [
+      { id: "mohammed", name: "محمد عبده" },
+      { id: "trump", name: "ترامب" },
+      { id: "shaib", name: "الشايب" },
+      { id: "zero", name: "زيرو" },
+      { id: "saltoh", name: "سلتوح" }
+    ];
+
+    const STORAGE_IMAGES_KEY = "topcity_char_images_v1";
+    const STORAGE_CLIPS_KEY = "topcity_clips_v1";
+
+    let soundEnabled = true;
+    let imagesMap = loadJson(STORAGE_IMAGES_KEY, {});
+    let clips = loadJson(STORAGE_CLIPS_KEY, []);
+
+    let order = shuffle(CHARACTERS.map((_, i) => i));
+    let currentPos = 0;
+    let score = 0;
+    let streak = 0;
+    let answered = false;
+
+    const introScreen = document.getElementById("intro-screen");
+    const appEl = document.getElementById("app");
+    const enterBtn = document.getElementById("enter-btn");
+    const replayGreetBtn = document.getElementById("replay-greet-btn");
+    const toggleSoundBtn = document.getElementById("toggle-sound-btn");
+
+    const scoreEl = document.getElementById("score");
+    const streakEl = document.getElementById("streak");
+    const qIndexEl = document.getElementById("q-index");
+    const charImg = document.getElementById("char-img");
+    const charPlaceholder = document.getElementById("char-placeholder");
+    const placeholderName = document.getElementById("placeholder-name");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+
+    const uploadSelect = document.getElementById("upload-char-select");
+    const charFileInput = document.getElementById("char-file-input");
+    const clearImagesBtn = document.getElementById("clear-images-btn");
+
+    const clipForm = document.getElementById("clip-form");
+    const clipTitleInput = document.getElementById("clip-title");
+    const clipUrlInput = document.getElementById("clip-url");
+    const clipFileInput = document.getElementById("clip-file");
+    const clipsGrid = document.getElementById("clips-grid");
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // تجاهل إذا تجاوز التخزين المحلي الحد المسموح
+      }
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function speakWelcome() {
+      if (!soundEnabled || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance("مرحباً بك في توب سيتي");
+      utter.lang = "ar-SA";
+      utter.rate = 0.98;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playTone(freq, duration = 0.16) {
+      if (!soundEnabled) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+      osc.onended = () => ctx.close();
+    }
+
+    enterBtn.addEventListener("click", () => {
+      introScreen.classList.add("hidden");
+      appEl.style.display = "block";
+      speakWelcome();
+      initUploadSelect();
+      renderQuestion();
+      renderClips();
+    });
+
+    replayGreetBtn.addEventListener("click", speakWelcome);
+
+    toggleSoundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      toggleSoundBtn.textContent = soundEnabled ? "الصوت: مفعّل" : "الصوت: مكتوم";
+      if (!soundEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    // التبويبات
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById("tab-game").classList.toggle("hidden", tab !== "game");
+        document.getElementById("tab-clips").classList.toggle("hidden", tab !== "clips");
+      });
+    });
+
+    function initUploadSelect() {
+      uploadSelect.innerHTML = CHARACTERS.map(
+        (c) => `<option value="${c.id}">${c.name}</option>`
+      ).join("");
+    }
+
+    function renderQuestion() {
+      answered = false;
+      feedbackEl.textContent = "";
+      const target = CHARACTERS[order[currentPos]];
+      uploadSelect.value = target.id;
+
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      qIndexEl.textContent = `${currentPos + 1} / ${CHARACTERS.length}`;
+
+      const savedImg = imagesMap[target.id];
+      if (savedImg) {
+        charImg.src = savedImg;
+        charImg.style.display = "block";
+        charPlaceholder.style.display = "none";
+      } else {
+        charImg.style.display = "none";
+        charPlaceholder.style.display = "block";
+        placeholderName.textContent = target.name;
+      }
+
+      const distractors = shuffle(CHARACTERS.filter((c) => c.id !== target.id)).slice(0, 3);
+      const choices = shuffle([target, ...distractors]);
+
+      optionsEl.innerHTML = "";
+      choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = choice.name;
+        btn.addEventListener("click", () => handleAnswer(btn, choice.id === target.id, target.name));
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(btn, isCorrect, correctName) {
+      if (answered) return;
+      answered = true;
+
+      const allBtns = [...optionsEl.querySelectorAll("button")];
+      allBtns.forEach((b) => {
+        b.disabled = true;
+        if (b.textContent === correctName) b.classList.add("correct");
+      });
+
+      if (isCorrect) {
+        btn.classList.add("correct");
+        score += 10;
+        streak += 1;
+        feedbackEl.style.color = "var(--ok)";
+        feedbackEl.textContent = "إجابة صحيحة! +10 نقاط";
+        playTone(660, 0.18);
+      } else {
+        btn.classList.add("wrong");
+        streak = 0;
+        feedbackEl.style.color = "var(--bad)";
+        feedbackEl.textContent = `غلط! الشخصية الصحيحة هي: ${correctName}`;
+        playTone(220, 0.24);
+      }
+
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentPos += 1;
+      if (currentPos >= CHARACTERS.length) {
+        order = shuffle(CHARACTERS.map((_, i) => i));
+        currentPos = 0;
+        feedbackEl.style.color = "var(--accent)";
+        feedbackEl.textContent = `انتهت الجولة! مجموع نقاطك: ${score} — تم بدء جولة جديدة.`;
+      }
+      renderQuestion();
+    });
+
+    charFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const charId = uploadSelect.value;
+      const reader = new FileReader();
+      reader.onload = () => {
+        imagesMap[charId] = reader.result;
+        saveJson(STORAGE_IMAGES_KEY, imagesMap);
+        renderQuestion();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    clearImagesBtn.addEventListener("click", () => {
+      imagesMap = {};
+      localStorage.removeItem(STORAGE_IMAGES_KEY);
+      renderQuestion();
+    });
+
+    // الكلبات
+    function getYoutubeId(url) {
+      if (!url) return null;
+      const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,})/);
+      return match ? match[1] : null;
+    }
+
+    clipForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = clipTitleInput.value.trim();
+      const url = clipUrlInput.value.trim();
+      const file = clipFileInput.files?.[0];
+
+      if (!title) return;
+
+      if (file) {
+        const objectUrl = URL.createObjectURL(file);
+        clips.unshift({ id: Date.now(), title, type: "file", src: objectUrl });
+        renderClips();
+        clipForm.reset();
+        return;
+      }
+
+      const ytId = getYoutubeId(url);
+      if (ytId) {
+        clips.unshift({ id: Date.now(), title, type: "youtube", src: `https://www.youtube.com/embed/${ytId}` });
+      } else if (url) {
+        clips.unshift({ id: Date.now(), title, type: "video", src: url });
+      } else {
+        return;
+      }
+
+      saveJson(STORAGE_CLIPS_KEY, clips);
+      renderClips();
+      clipForm.reset();
+    });
+
+    function renderClips() {
+      if (!clips.length) {
+        clipsGrid.innerHTML = `<p class="placeholder">لا توجد كلبات مضافة بعد. أضف رابط يوتيوب أو ملف فيديو من النموذج بالأعلى.</p>`;
+        return;
+      }
+
+      clipsGrid.innerHTML = clips
+        .map((clip) => {
+          const media =
+            clip.type === "youtube"
+              ? `<iframe src="${clip.src}" allowfullscreen loading="lazy"></iframe>`
+              : `<video src="${clip.src}" controls preload="metadata"></video>`;
+          return `
+            <div class="clip-card">
+              <div class="clip-head">
+                <span>${escapeHtml(clip.title)}</span>
+                <button class="btn-danger" onclick="deleteClip(${clip.id})">حذف</button>
+              </div>
+              ${media}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    window.deleteClip = function (id) {
+      clips = clips.filter((c) => c.id !== id);
+      saveJson(STORAGE_CLIPS_KEY, clips);
+      renderClips();
+    };
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
